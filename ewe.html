@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- General Styles --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .font-fredoka {
+            font-family: 'Fredoka One', cursive;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- Shero Game Styles --- */
+        .shero-page .drag-over {
+            border-style: dashed !important;
+            border-color: #34d399 !important;
+            transform: scale(1.02);
+        }
+
+        /* --- Birthdate Checker Styles --- */
+        .birthdate-page .animated-gradient {
+            background: linear-gradient(-45deg, #f87171, #fb923c, #facc15, #4ade80);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+        }
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Final Surprise Styles --- */
+        .surprise-page .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0;
+            top: 0;
+            animation: confetti-fall 5s linear infinite;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100%); opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+        .surprise-page .confetti:nth-child(2) { background-color: #0f0; animation-delay: 1s; }
+        .surprise-page .confetti:nth-child(3) { background-color: #00f; animation-delay: 2s; }
+        .surprise-page .confetti:nth-child(4) { background-color: #ff0; animation-delay: 0.5s; }
+        .surprise-page .confetti:nth-child(5) { background-color: #f0f; animation-delay: 3s; }
+        
+        /* --- General Animations --- */
+        @keyframes pop-in {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop-in {
+            animation: pop-in 0.8s ease-out forwards;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-slow {
+            animation: pulse 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =============================================================== -->
+    <!-- ============== SCREEN 1: FEED SHERO GAME ====================== -->
+    <!-- =============================================================== -->
+    <section id="shero-game-page" class="shero-page bg-sky-100 flex flex-col items-center justify-center min-h-screen p-4 transition-colors duration-500">
+        <div id="game-container" class="bg-white rounded-2xl shadow-xl p-6 md:p-10 w-full max-w-4xl text-center">
+            <div id="header">
+                <h1 class="text-3xl md:text-5xl font-bold text-slate-800">Shero is Hungry!</h1>
+                <p id="instruction" class="text-slate-600 mt-2 text-lg">Drag the food to Shero's bowl to feed him.</p>
+            </div>
+            <div class="mt-8 flex flex-col md:flex-row items-center justify-around gap-8 min-h-[400px]">
+                <div id="shero-container" class="transition-transform duration-300">
+                    <img src="Shero cry.jpg" id="shero-image" class="rounded-xl border-4 border-transparent shadow-md max-w-xs w-full md:max-w-sm" alt="A crying dog named Shero">
+                </div>
+                <div id="food-container" class="cursor-grab transition-transform duration-200 active:cursor-grabbing active:scale-110">
+                    <img src="Dog_Food-removebg-preview.png" id="dog-food" draggable="true" class="w-40 md:w-48" alt="A can of dog food">
+                </div>
+            </div>
+            <div class="mt-6">
+                <button id="next-button" class="hidden bg-emerald-500 text-white font-bold py-3 px-8 rounded-lg text-xl shadow-lg hover:bg-emerald-600 transition-all transform hover:scale-105">Next</button>
+                <button id="finish-button" class="hidden bg-blue-500 text-white font-bold py-3 px-8 rounded-lg text-xl shadow-lg hover:bg-blue-600 transition-all transform hover:scale-105">Finish</button>
+            </div>
+        </div>
+        <div id="final-sequence-container" class="hidden fixed inset-0 bg-black flex items-center justify-center z-50">
+            <img id="final-gif" src="" alt="Final Sequence" class="max-w-full max-h-full rounded-lg">
+        </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- ============== SCREEN 2: BIRTHDATE CHECKER ==================== -->
+    <!-- =============================================================== -->
+    <section id="birthdate-checker-page" class="birthdate-page animated-gradient text-white min-h-screen flex items-center justify-center p-4 hidden">
+        <main class="w-full max-w-md mx-auto bg-white/20 backdrop-blur-lg rounded-2xl shadow-2xl p-8 text-center transform transition-all duration-500">
+            <h1 class="font-fredoka text-4xl md:text-5xl text-white mb-4 text-shadow-lg drop-shadow-md">What's Your Birthdate?</h1>
+            <p class="text-white/80 mb-8">Enter your birthday to see a surprise!</p>
+            <div class="flex flex-col sm:flex-row gap-4 items-center justify-center">
+                <input type="date" id="birthdateInput" class="w-full sm:w-auto text-lg p-3 rounded-xl border-2 border-white/30 bg-white/20 text-white placeholder-white/70 focus:outline-none focus:ring-4 focus:ring-yellow-300/50 transition-all duration-300" required>
+                <button id="checkButton" class="w-full sm:w-auto font-bold bg-yellow-400 text-orange-800 px-8 py-3 rounded-xl shadow-lg hover:bg-yellow-300 transform hover:scale-105 transition-transform duration-300">Check!</button>
+            </div>
+            <div id="result" class="mt-8 hidden">
+                <div id="result-content">
+                    <h2 id="resultMessage" class="font-fredoka text-3xl md:text-4xl mb-4 drop-shadow-md"></h2>
+                    <img id="resultGif" src="" alt="Result GIF" class="rounded-xl shadow-lg mx-auto w-full max-w-xs object-cover">
+                    <a id="redirectButton" href="#" class="hidden mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 font-bold bg-red-500 text-white rounded-full shadow-lg hover:bg-red-600 transform hover:scale-110 transition-transform duration-300">
+                        <svg class="w-6 h-6 fill-current" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path></svg>
+                        <span>Press It!</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- ============== SCREEN 3: FINAL SURPRISE ======================= -->
+    <!-- =============================================================== -->
+    <section id="final-surprise-page" class="surprise-page bg-pink-200 overflow-hidden min-h-screen hidden">
+        <div id="confetti-container" class="absolute inset-0 z-0"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4 z-10">
+            <div class="text-center bg-white/30 backdrop-blur-md p-8 md:p-12 rounded-3xl shadow-2xl">
+                <h1 class="font-fredoka text-5xl md:text-7xl text-pink-600 drop-shadow-lg mb-4 animate-pulse-slow">Happy Birthday!</h1>
+                <p class="text-pink-800/80 text-lg md:text-xl mb-8">Wishing you a day filled with joy, laughter, and everything you love.</p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 mx-auto max-w-4xl">
+                    <img src="6a4269b6b161235329382215c7a6c829.jpg" alt="Birthday Surprise Image" class="rounded-2xl shadow-lg w-full md:w-1/2 object-cover">
+                    <img src="yay.gif" alt="Yay Celebration GIF" class="rounded-2xl shadow-lg w-full md:w-1/2 object-cover">
+                </div>
+                <a href="#" id="quizButton" class="mt-8 inline-block bg-purple-500 text-white font-bold text-lg px-10 py-4 rounded-full shadow-lg hover:bg-purple-600 transform hover:scale-110 transition-transform duration-300">
+                    Click for the Quiz!!!
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- Page Navigation Logic ---
+        const pages = document.querySelectorAll('section');
+        
+        function showPage(pageId) {
+            pages.forEach(page => {
+                if (page.id === pageId) {
+                    page.classList.remove('hidden');
+                } else {
+                    page.classList.add('hidden');
+                }
+            });
+            // Add pop-in animation to the content of the new page
+            const newPageContent = document.querySelector(`#${pageId} > *`);
+            if (newPageContent) {
+                 newPageContent.classList.add('animate-pop-in');
+            }
+        }
+
+
+        // ===============================================================
+        // ============== SHERO GAME SCRIPT ==============================
+        // ===============================================================
+        const sheroGameElements = {
+            gameContainer: document.getElementById('game-container'),
+            sheroContainer: document.getElementById('shero-container'),
+            sheroImage: document.getElementById('shero-image'),
+            dogFood: document.getElementById('dog-food'),
+            foodContainer: document.getElementById('food-container'), // Added container for better positioning
+            nextButton: document.getElementById('next-button'),
+            header: document.getElementById('header'),
+            instruction: document.getElementById('instruction'),
+            finishButton: document.getElementById('finish-button'),
+            finalSequenceContainer: document.getElementById('final-sequence-container'),
+            finalGif: document.getElementById('final-gif')
+        };
+
+        // --- Shared logic for a successful drop ---
+        function handleSuccessfulDrop() {
+            sheroGameElements.sheroImage.src = 'Sherooooooooooooooo.gif?t=' + new Date().getTime();
+            sheroGameElements.sheroImage.classList.remove('drag-over');
+            
+            sheroGameElements.foodContainer.style.transition = 'opacity 0.5s';
+            sheroGameElements.foodContainer.style.opacity = '0';
+            setTimeout(() => sheroGameElements.foodContainer.classList.add('hidden'), 500);
+
+            sheroGameElements.instruction.textContent = "Great job! Shero is eating happily.";
+            sheroGameElements.nextButton.classList.remove('hidden');
+        }
+
+
+        // --- Desktop Drag and Drop Logic ---
+        sheroGameElements.dogFood.addEventListener('dragstart', () => {});
+        sheroGameElements.sheroContainer.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            sheroGameElements.sheroImage.classList.add('drag-over');
+        });
+        sheroGameElements.sheroContainer.addEventListener('dragleave', () => {
+            sheroGameElements.sheroImage.classList.remove('drag-over');
+        });
+        sheroGameElements.sheroContainer.addEventListener('drop', (e) => {
+            e.preventDefault();
+            handleSuccessfulDrop();
+        });
+
+        // --- Mobile Touch-to-Drag Logic ---
+        let isDragging = false;
+        let startX, startY;
+        let initialLeft, initialTop;
+
+        sheroGameElements.foodContainer.addEventListener('touchstart', (e) => {
+            // Only start drag if it's the food container itself
+            if (e.target.closest('#food-container')) {
+                isDragging = true;
+                const rect = sheroGameElements.foodContainer.getBoundingClientRect();
+                initialLeft = rect.left;
+                initialTop = rect.top;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+
+                // For smooth movement
+                sheroGameElements.foodContainer.style.transition = 'none'; 
+                sheroGameElements.foodContainer.style.zIndex = '1000';
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            
+            // Prevent scrolling while dragging
+            e.preventDefault(); 
+
+            const currentX = e.touches[0].clientX;
+            const currentY = e.touches[0].clientY;
+            const dx = currentX - startX;
+            const dy = currentY - startY;
+
+            sheroGameElements.foodContainer.style.transform = `translate(${dx}px, ${dy}px)`;
+
+            // Collision detection
+            const foodRect = sheroGameElements.foodContainer.getBoundingClientRect();
+            const sheroRect = sheroGameElements.sheroContainer.getBoundingClientRect();
+
+            if (
+                foodRect.right > sheroRect.left &&
+                foodRect.left < sheroRect.right &&
+                foodRect.bottom > sheroRect.top &&
+                foodRect.top < sheroRect.bottom
+            ) {
+                sheroGameElements.sheroImage.classList.add('drag-over');
+            } else {
+                sheroGameElements.sheroImage.classList.remove('drag-over');
+            }
+        }, { passive: false });
+
+
+        document.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            
+            const wasDroppedOnTarget = sheroGameElements.sheroImage.classList.contains('drag-over');
+
+            if (wasDroppedOnTarget) {
+                handleSuccessfulDrop();
+            } else {
+                // Snap back to original position
+                sheroGameElements.foodContainer.style.transition = 'transform 0.3s ease-out';
+                sheroGameElements.foodContainer.style.transform = '';
+            }
+            sheroGameElements.foodContainer.style.zIndex = '';
+            sheroGameElements.sheroImage.classList.remove('drag-over');
+        });
+
+
+        sheroGameElements.nextButton.addEventListener('click', () => {
+            sheroGameElements.sheroImage.src = 'Shero full (1).jpg';
+            sheroGameElements.header.innerHTML = '<h1 class="text-3xl md:text-5xl font-bold text-slate-800">All Done!</h1>';
+            sheroGameElements.instruction.textContent = "Shero is full and taking a nap. Thanks for helping!";
+            sheroGameElements.nextButton.classList.add('hidden');
+            sheroGameElements.finishButton.classList.remove('hidden');
+        });
+        sheroGameElements.finishButton.addEventListener('click', () => {
+            sheroGameElements.gameContainer.style.display = 'none'; // Hide game, but keep background
+            document.body.style.backgroundColor = 'black';
+            sheroGameElements.finalSequenceContainer.classList.remove('hidden');
+            sheroGameElements.finalGif.src = 'T H A N K U.gif?t=' + new Date().getTime();
+            setTimeout(() => {
+                sheroGameElements.finalGif.src = 'Untitled video - Made with Clipchamp.gif?t=' + new Date().getTime();
+                setTimeout(() => {
+                    showPage('birthdate-checker-page'); // Transition to next page
+                }, 5000);
+            }, 2000);
+        });
+
+
+        // ===============================================================
+        // ============== BIRTHDATE CHECKER SCRIPT =======================
+        // ===============================================================
+        const birthdateElements = {
+            birthdateInput: document.getElementById('birthdateInput'),
+            checkButton: document.getElementById('checkButton'),
+            resultDiv: document.getElementById('result'),
+            resultContent: document.getElementById('result-content'),
+            resultMessage: document.getElementById('resultMessage'),
+            resultGif: document.getElementById('resultGif'),
+            redirectButton: document.getElementById('redirectButton')
+        };
+
+        birthdateElements.checkButton.addEventListener('click', () => {
+            const userInput = birthdateElements.birthdateInput.value;
+            birthdateElements.resultContent.classList.remove('animate-pop-in');
+            void birthdateElements.resultContent.offsetWidth; // Trigger reflow
+            birthdateElements.resultContent.classList.add('animate-pop-in');
+
+            if (!userInput) {
+                birthdateElements.resultMessage.textContent = 'Please select your birthdate!';
+                birthdateElements.resultGif.src = '';
+                birthdateElements.resultGif.classList.add('hidden');
+                birthdateElements.redirectButton.classList.add('hidden');
+                birthdateElements.resultDiv.classList.remove('hidden');
+                return;
+            }
+            const userBirthdate = new Date(userInput);
+            const userYear = userBirthdate.getUTCFullYear();
+            const userMonth = userBirthdate.getUTCMonth();
+            const userDay = userBirthdate.getUTCDate();
+
+            birthdateElements.resultDiv.classList.remove('hidden');
+            birthdateElements.resultGif.classList.remove('hidden');
+
+            if (userYear === 2008 && userMonth === 8 && userDay === 19) {
+                birthdateElements.resultMessage.textContent = 'Happy Birthday To You!';
+                birthdateElements.resultMessage.style.color = '#fde047';
+                birthdateElements.resultGif.src = '21c9e8143e13c69c5efa668eaae91f61a503e498.gif';
+                birthdateElements.redirectButton.classList.remove('hidden');
+            } else {
+                birthdateElements.resultMessage.textContent = 'Oh, not your birthday yet!';
+                birthdateElements.resultMessage.style.color = '#ffffff';
+                birthdateElements.resultGif.src = 'png-clipart-shin-chan-crayon-shin-chan-cartoon-humour-television-animation-crayon-television-child.png';
+                birthdateElements.redirectButton.classList.add('hidden');
+            }
+        });
+        birthdateElements.redirectButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('final-surprise-page'); // Transition to the final page
+        });
+
+        // ===============================================================
+        // ============== FINAL SURPRISE SCRIPT ==========================
+        // ===============================================================
+        const surpriseElements = {
+            confettiContainer: document.getElementById('confetti-container'),
+            quizButton: document.getElementById('quizButton')
+        };
+
+        // Create confetti on the surprise page
+        for (let i = 0; i < 50; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = `${Math.random() * 100}vw`;
+            confetti.style.animationDelay = `${Math.random() * 5}s`;
+            confetti.style.animationDuration = `${3 + Math.random() * 2}s`;
+            const colors = ['#f00', '#0f0', '#00f', '#ff0', '#f0f', '#0ff', '#f87171', '#4ade80', '#fb923c', '#facc15'];
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            surpriseElements.confettiContainer.appendChild(confetti);
+        }
+        
+        surpriseElements.quizButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            alert("Quiz feature coming soon!"); // Placeholder for the quiz link
+        });
+
+        // --- Start the application on the first page ---
+        showPage('shero-game-page');
+    </script>
+</body>
+</html>
+
